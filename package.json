@@ -1,0 +1,14 @@
+{
+  "name": "kisisel-butce-takip",
+  "version": "1.0.0",
+  "description": "Web Tasarim ve Programlama Final Projesi - Kisisel Butce ve Abonelik Takip",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.7",
+    "express-session": "^1.17.3"
+  }
+}

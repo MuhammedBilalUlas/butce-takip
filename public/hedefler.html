@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birikim Hedefleri - BütçeTakip</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="navbarAlani"></div>
+
+    <div class="container mt-4">
+        <h2>Birikim Hedeflerim</h2>
+        <div id="mesajKutusu" class="mt-2"></div>
+        <div class="row mt-3">
+            <div class="col-md-4">
+                <div class="card p-3 shadow-sm">
+                    <h5>Yeni Hedef Oluştur</h5>
+                    <form id="hedefForm" class="mt-2">
+                        <div class="mb-3">
+                            <label class="form-label">Hedef Adı</label>
+                            <input type="text" id="hedef_adi" class="form-control" placeholder="Örn: Yeni Bilgisayar" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Hedef Tutar (TL)</label>
+                            <input type="number" step="0.01" min="1" id="hedef_tutar" class="form-control" placeholder="30000" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Başlangıç Birikimi (TL)</label>
+                            <input type="number" step="0.01" min="0" id="biriken_tutar" class="form-control" value="0">
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Hedef Ekle</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8" id="hedeflerAlani"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        navbarOlustur('hedefler');
+
+        async function hedefleriGetir() {
+            const user = await oturumKontrol();
+            if (!user) return;
+
+            const res = await fetch('/api/hedefler');
+            if (!res.ok) return;
+            const hedefler = await res.json();
+
+            const alan = document.getElementById('hedeflerAlani');
+            alan.innerHTML = '';
+
+            if (hedefler.length === 0) {
+                alan.innerHTML = '<div class="card p-4 text-center text-muted shadow-sm">Henüz birikim hedefi oluşturmadınız. Sol taraftan yeni hedef ekleyebilirsiniz.</div>';
+                return;
+            }
+
+            hedefler.forEach(h => {
+                const yuzde = Math.min(100, Math.round((Number(h.biriken_tutar) / Number(h.hedef_tutar)) * 100));
+                const tamamlandi = Number(h.biriken_tutar) >= Number(h.hedef_tutar);
+
+                alan.innerHTML += `
+                <div class="card p-3 mb-3 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5>${metinTemizle(h.hedef_adi)} ${tamamlandi ? '<span class="badge bg-success ms-2">Tamamlandı!</span>' : ''}</h5>
+                        <button class="btn btn-sm btn-outline-danger" onclick="hedefSil(${h.id})">Sil</button>
+                    </div>
+                    <p class="mb-2">Biriken: <strong>${Number(h.biriken_tutar).toFixed(2)} TL</strong> / Hedef: <strong>${Number(h.hedef_tutar).toFixed(2)} TL</strong> (%${yuzde})</p>
+                    <div class="progress mb-3" style="height: 22px;">
+                        <div class="progress-bar bg-success" style="width: ${yuzde}%">%${yuzde}</div>
+                    </div>
+                    <div class="input-group" style="max-width: 320px;">
+                        <input type="number" step="0.01" min="0.01" id="ekle_${h.id}" class="form-control form-control-sm" placeholder="Eklenecek TL">
+                        <button class="btn btn-primary btn-sm" onclick="paraEkle(${h.id})">Para Ekle</button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        document.getElementById('hedefForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const veri = {
+                hedef_adi: document.getElementById('hedef_adi').value,
+                hedef_tutar: document.getElementById('hedef_tutar').value,
+                biriken_tutar: document.getElementById('biriken_tutar').value
+            };
+            const res = await fetch('/api/hedefler', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(veri)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                mesajGoster('mesajKutusu', 'Yeni birikim hedefi oluşturuldu.', 'success');
+                document.getElementById('hedefForm').reset();
+                document.getElementById('biriken_tutar').value = '0';
+                hedefleriGetir();
+            } else {
+                mesajGoster('mesajKutusu', data.hata || 'Hedef eklenemedi.', 'danger');
+            }
+        });
+
+        async function paraEkle(id) {
+            const input = document.getElementById('ekle_' + id);
+            const tutar = Number(input.value);
+            if (!tutar || tutar <= 0) {
+                mesajGoster('mesajKutusu', 'Lütfen 0 dan büyük geçerli bir tutar giriniz.', 'warning');
+                return;
+            }
+            const res = await fetch('/api/hedefler/' + id + '/ekle', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ eklenen_tutar: tutar })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                mesajGoster('mesajKutusu', 'Birikim tutarı güncellendi!', 'success');
+                hedefleriGetir();
+            } else {
+                mesajGoster('mesajKutusu', data.hata || 'Hata oluştu.', 'danger');
+            }
+        }
+
+        async function hedefSil(id) {
+            if (confirm('Bu hedefi silmek istediğinize emin misiniz?')) {
+                await fetch('/api/hedefler/' + id, { method: 'DELETE' });
+                hedefleriGetir();
+            }
+        }
+
+        hedefleriGetir();
+    </script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Özet Paneli - BütçeTakip</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="navbarAlani"></div>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Finansal Özet Paneli</h2>
+            <a href="islem-ekle.html" class="btn btn-primary">+ Yeni İşlem Ekle</a>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-4">
+                <div class="card text-white bg-success p-3 shadow-sm">
+                    <h5>Toplam Gelir</h5>
+                    <h3 id="toplamGelir">0.00 TL</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-danger p-3 shadow-sm">
+                    <h5>Toplam Gider</h5>
+                    <h3 id="toplamGider">0.00 TL</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-primary p-3 shadow-sm">
+                    <h5>Güncel Bakiye</h5>
+                    <h3 id="netBakiye">0.00 TL</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-2">
+            <div class="col-md-6">
+                <div class="card p-3 shadow-sm">
+                    <h5>Son İşlemler</h5>
+                    <table class="table table-sm mt-2">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Kategori</th>
+                                <th>Tür</th>
+                                <th>Tutar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sonIslemlerTablo"></tbody>
+                    </table>
+                    <a href="islemler.html" class="btn btn-sm btn-outline-primary">Tüm İşlemleri Gör</a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3 shadow-sm">
+                    <h5>Yaklaşan Abonelik Ödemeleri</h5>
+                    <ul class="list-group list-group-flush mt-2" id="abonelikListesi"></ul>
+                    <a href="abonelikler.html" class="btn btn-sm btn-outline-primary mt-3">Abonelikleri Yönet</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        navbarOlustur('dashboard');
+
+        async function verileriYukle() {
+            const user = await oturumKontrol();
+            if (!user) return;
+
+            // Islemleri cek
+            const resIslem = await fetch('/api/islemler');
+            if (!resIslem.ok) return;
+            const islemler = await resIslem.json();
+
+            let gelir = 0;
+            let gider = 0;
+            const tablo = document.getElementById('sonIslemlerTablo');
+            tablo.innerHTML = '';
+
+            if (islemler.length === 0) {
+                tablo.innerHTML = '<tr><td colspan="4" class="text-muted text-center">Henüz gelir veya gider kaydı bulunmuyor.</td></tr>';
+            }
+
+            islemler.forEach((item, index) => {
+                if (item.tur === 'Gelir') gelir += Number(item.tutar);
+                else gider += Number(item.tutar);
+
+                if (index < 5) {
+                    tablo.innerHTML += `<tr>
+                        <td>${metinTemizle(item.tarih)}</td>
+                        <td>${metinTemizle(item.kategori)}</td>
+                        <td><span class="badge bg-${item.tur === 'Gelir' ? 'success' : 'danger'}">${metinTemizle(item.tur)}</span></td>
+                        <td>${Number(item.tutar).toFixed(2)} TL</td>
+                    </tr>`;
+                }
+            });
+
+            document.getElementById('toplamGelir').innerText = gelir.toFixed(2) + ' TL';
+            document.getElementById('toplamGider').innerText = gider.toFixed(2) + ' TL';
+            document.getElementById('netBakiye').innerText = (gelir - gider).toFixed(2) + ' TL';
+
+            // Abonelikleri cek
+            const resAbone = await fetch('/api/abonelikler');
+            if (!resAbone.ok) return;
+            const abonelikler = await resAbone.json();
+            const liste = document.getElementById('abonelikListesi');
+            liste.innerHTML = '';
+
+            if (abonelikler.length === 0) {
+                liste.innerHTML = '<li class="list-group-item text-muted text-center">Kayıtlı abonelik bulunmuyor.</li>';
+            } else {
+                abonelikler.forEach(ab => {
+                    liste.innerHTML += `<li class="list-group-item d-flex justify-content-between">
+                        <span>${metinTemizle(ab.platform)} (Her ayın ${ab.odeme_gunu}. günü)</span>
+                        <strong>${Number(ab.ucret).toFixed(2)} TL</strong>
+                    </li>`;
+                });
+            }
+        }
+        verileriYukle();
+    </script>
+</body>
+</html>

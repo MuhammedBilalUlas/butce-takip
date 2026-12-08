@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İşlem Geçmişi - BütçeTakip</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="navbarAlani"></div>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>İşlem Geçmişi ve Düzenleme</h2>
+            <div>
+                <select id="filtreTur" class="form-select" onchange="tabloyuFiltrele()">
+                    <option value="Hepsi">Tüm İşlemler</option>
+                    <option value="Gelir">Sadece Gelirler</option>
+                    <option value="Gider">Sadece Giderler</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="mesajKutusu"></div>
+
+        <div class="card p-3 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Tür</th>
+                            <th>Kategori</th>
+                            <th>Açıklama</th>
+                            <th>Tutar</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="islemlerTablo"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Duzenleme Formu Alani -->
+        <div id="duzenleKarti" class="card p-4 mt-3 shadow-sm d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">İşlemi Düzenle</h4>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="duzenleKapat()">İptal</button>
+            </div>
+            <input type="hidden" id="editId">
+            <div class="row g-2">
+                <div class="col-md-2">
+                    <select id="editTur" class="form-select">
+                        <option value="Gider">Gider</option>
+                        <option value="Gelir">Gelir</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" id="editKategori" class="form-control" placeholder="Kategori" required>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" step="0.01" min="0.01" id="editTutar" class="form-control" placeholder="Tutar" required>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" id="editTarih" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" id="editAciklama" class="form-control" placeholder="Açıklama">
+                </div>
+                <div class="col-md-2">
+                    <button type="button" onclick="guncelleKaydet()" class="btn btn-success w-100">Güncelle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        navbarOlustur('islemler');
+        let tumIslemler = [];
+
+        async function islemleriGetir() {
+            const user = await oturumKontrol();
+            if (!user) return;
+
+            const res = await fetch('/api/islemler');
+            if (!res.ok) return;
+            tumIslemler = await res.json();
+            tabloyuFiltrele();
+        }
+
+        function tabloyuFiltrele() {
+            const secim = document.getElementById('filtreTur').value;
+            const tablo = document.getElementById('islemlerTablo');
+            tablo.innerHTML = '';
+
+            const filtrelenmis = tumIslemler.filter(x => secim === 'Hepsi' || x.tur === secim);
+
+            if (filtrelenmis.length === 0) {
+                tablo.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Gösterilecek işlem bulunamadı.</td></tr>';
+                return;
+            }
+
+            filtrelenmis.forEach(item => {
+                tablo.innerHTML += `<tr>
+                    <td>${metinTemizle(item.tarih)}</td>
+                    <td><span class="badge bg-${item.tur === 'Gelir' ? 'success' : 'danger'}">${metinTemizle(item.tur)}</span></td>
+                    <td>${metinTemizle(item.kategori)}</td>
+                    <td>${metinTemizle(item.aciklama) || '-'}</td>
+                    <td>${Number(item.tutar).toFixed(2)} TL</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" onclick="duzenleAc(${item.id})">Düzenle</button>
+                        <button class="btn btn-danger btn-sm" onclick="islemSil(${item.id})">Sil</button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function duzenleAc(id) {
+            const item = tumIslemler.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('duzenleKarti').classList.remove('d-none');
+            document.getElementById('editId').value = item.id;
+            document.getElementById('editTur').value = item.tur;
+            document.getElementById('editKategori').value = item.kategori;
+            document.getElementById('editTutar').value = item.tutar;
+            document.getElementById('editTarih').value = item.tarih;
+            document.getElementById('editAciklama').value = item.aciklama || '';
+        }
+
+        function duzenleKapat() {
+            document.getElementById('duzenleKarti').classList.add('d-none');
+        }
+
+        async function guncelleKaydet() {
+            const id = document.getElementById('editId').value;
+            const veri = {
+                tur: document.getElementById('editTur').value,
+                kategori: document.getElementById('editKategori').value,
+                tutar: document.getElementById('editTutar').value,
+                tarih: document.getElementById('editTarih').value,
+                aciklama: document.getElementById('editAciklama').value
+            };
+
+            const res = await fetch('/api/islemler/' + id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(veri)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                duzenleKapat();
+                mesajGoster('mesajKutusu', 'İşlem başarıyla güncellendi.', 'success');
+                islemleriGetir();
+            } else {
+                mesajGoster('mesajKutusu', data.hata || 'Güncelleme hatası.', 'danger');
+            }
+        }
+
+        async function islemSil(id) {
+            if (confirm('Bu işlemi silmek istediğinize emin misiniz?')) {
+                const res = await fetch('/api/islemler/' + id, { method: 'DELETE' });
+                if (res.ok) {
+                    mesajGoster('mesajKutusu', 'İşlem silindi.', 'info');
+                    islemleriGetir();
+                }
+            }
+        }
+
+        islemleriGetir();
+    </script>
+</body>
+</html>

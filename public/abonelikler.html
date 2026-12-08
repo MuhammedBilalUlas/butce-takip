@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aboneliklerim - BütçeTakip</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="navbarAlani"></div>
+
+    <div class="container mt-4">
+        <h2>Sabit Aboneliklerim</h2>
+        <div id="mesajKutusu" class="mt-2"></div>
+        <div class="row mt-3">
+            <div class="col-md-4">
+                <div class="card p-3 shadow-sm">
+                    <h5>Yeni Abonelik Ekle</h5>
+                    <form id="abonelikForm" class="mt-2">
+                        <div class="mb-3">
+                            <label class="form-label">Platform / Fatura Adı</label>
+                            <input type="text" id="platform" class="form-control" placeholder="Örn: Netflix, Spotify" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Aylık Ücret (TL)</label>
+                            <input type="number" step="0.01" min="0.01" id="ucret" class="form-control" placeholder="Örn: 149.99" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ödeme Günü (1-31)</label>
+                            <input type="number" min="1" max="31" id="odeme_gunu" class="form-control" placeholder="Örn: 15" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Abonelik Ekle</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card p-3 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>Aktif Abonelikler</h5>
+                        <span class="badge bg-info text-dark fs-6">Aylık Toplam: <span id="toplamAbonelik">0.00</span> TL</span>
+                    </div>
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Platform</th>
+                                <th>Ödeme Günü</th>
+                                <th>Aylık Ücret</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="abonelikTablo"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        navbarOlustur('abonelikler');
+
+        async function abonelikleriGetir() {
+            const user = await oturumKontrol();
+            if (!user) return;
+
+            const res = await fetch('/api/abonelikler');
+            if (!res.ok) return;
+            const liste = await res.json();
+
+            const tablo = document.getElementById('abonelikTablo');
+            tablo.innerHTML = '';
+            let toplam = 0;
+
+            if (liste.length === 0) {
+                tablo.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Henüz eklenmiş bir abonelik yok.</td></tr>';
+            }
+
+            liste.forEach(item => {
+                toplam += Number(item.ucret);
+                tablo.innerHTML += `<tr>
+                    <td>${metinTemizle(item.platform)}</td>
+                    <td>Her ayın ${item.odeme_gunu}. günü</td>
+                    <td>${Number(item.ucret).toFixed(2)} TL</td>
+                    <td><button class="btn btn-danger btn-sm" onclick="abonelikSil(${item.id})">İptal / Sil</button></td>
+                </tr>`;
+            });
+
+            document.getElementById('toplamAbonelik').innerText = toplam.toFixed(2);
+        }
+
+        document.getElementById('abonelikForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const veri = {
+                platform: document.getElementById('platform').value,
+                ucret: document.getElementById('ucret').value,
+                odeme_gunu: document.getElementById('odeme_gunu').value
+            };
+            const res = await fetch('/api/abonelikler', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(veri)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                mesajGoster('mesajKutusu', 'Abonelik eklendi.', 'success');
+                document.getElementById('abonelikForm').reset();
+                abonelikleriGetir();
+            } else {
+                mesajGoster('mesajKutusu', data.hata || 'Hata oluştu.', 'danger');
+            }
+        });
+
+        async function abonelikSil(id) {
+            if (confirm('Bu aboneliği silmek istediğinize emin misiniz?')) {
+                await fetch('/api/abonelikler/' + id, { method: 'DELETE' });
+                abonelikleriGetir();
+            }
+        }
+
+        abonelikleriGetir();
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt Ol - BütçeTakip</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">BütçeTakip</a>
+            <a href="login.html" class="btn btn-outline-light btn-sm">Giriş Yap</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card p-4 shadow-sm">
+                    <h3 class="text-center mb-4">Yeni Hesap Oluştur</h3>
+                    <div id="mesajKutusu"></div>
+                    <form id="registerForm">
+                        <div class="mb-3">
+                            <label class="form-label">Ad Soyad</label>
+                            <input type="text" id="ad_soyad" class="form-control" placeholder="Örn: Ahmet Yılmaz" minlength="3" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">E-posta Adresi</label>
+                            <input type="email" id="email" class="form-control" placeholder="ornek@mail.com" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Şifre (En az 4 karakter)</label>
+                            <input type="password" id="sifre" class="form-control" minlength="4" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Kayıt Ol</button>
+                    </form>
+                    <p class="text-center mt-3 mb-0">Zaten hesabınız var mı? <a href="login.html">Giriş Yapın</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const ad_soyad = document.getElementById('ad_soyad').value;
+            const email = document.getElementById('email').value;
+            const sifre = document.getElementById('sifre').value;
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ad_soyad, email, sifre })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    mesajGoster('mesajKutusu', 'Kayıt başarılı! Giriş sayfasına yönlendiriliyorsunuz...', 'success');
+                    setTimeout(() => window.location.href = 'login.html', 1500);
+                } else {
+                    mesajGoster('mesajKutusu', data.hata || 'Kayıt başarısız.', 'danger');
+                }
+            } catch (err) {
+                mesajGoster('mesajKutusu', 'Sunucuya bağlanılamadı.', 'danger');
+            }
+        });
+    </script>
+</body>
+</html>
