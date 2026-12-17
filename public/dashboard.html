@@ -16,23 +16,60 @@
             <a href="islem-ekle.html" class="btn btn-primary">+ Yeni İşlem Ekle</a>
         </div>
 
+        <!-- Tek Satirda 4 Net Ozet Kutusu -->
         <div class="row mt-3">
-            <div class="col-md-4">
+            <div class="col-md-3 col-sm-6">
                 <div class="card text-white bg-success p-3 shadow-sm">
-                    <h5>Toplam Gelir</h5>
-                    <h3 id="toplamGelir">0.00 TL</h3>
+                    <h5>Gelirler</h5>
+                    <h3 class="mb-0 fs-4" id="toplamGelir">0.00 TL</h3>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3 col-sm-6">
                 <div class="card text-white bg-danger p-3 shadow-sm">
-                    <h5>Toplam Gider</h5>
-                    <h3 id="toplamGider">0.00 TL</h3>
+                    <h5>Harcamalar</h5>
+                    <h3 class="mb-0 fs-4" id="toplamGider">0.00 TL</h3>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card text-white bg-primary p-3 shadow-sm">
-                    <h5>Güncel Bakiye</h5>
-                    <h3 id="netBakiye">0.00 TL</h3>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-dark bg-warning p-3 shadow-sm">
+                    <h5>Abonelikler</h5>
+                    <h3 class="mb-0 fs-4" id="toplamAbonelik">0.00 TL</h3>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-white bg-primary p-3 shadow-sm" id="kalanButceKarti">
+                    <h5>Kalan Bütçe</h5>
+                    <h3 class="mb-0 fs-4" id="kalanButce">0.00 TL</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dairesel Gelir Dagilim Grafigi -->
+        <div class="row mt-1">
+            <div class="col-12">
+                <div class="card p-3 shadow-sm">
+                    <h5 class="mb-3">Gelir Dağılım Grafiği</h5>
+                    <div class="row align-items-center">
+                        <div class="col-md-5 text-center mb-3 mb-md-0">
+                            <div id="pastaGrafikAlani" class="d-flex justify-content-center"></div>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Kalem</th>
+                                            <th class="text-end">Tutar</th>
+                                            <th class="text-end">Oran</th>
+                                            <th class="text-end">Açı</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="grafikLejant"></tbody>
+                                </table>
+                            </div>
+                            <div id="grafikBilgiNotu" class="mt-2 small"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -70,12 +107,167 @@
     <script>
         navbarOlustur('dashboard');
 
+        // Sayi formatini sade gosterme (ornegin 180.0 -> 180, 33.3 -> 33.3)
+        function kisaSayi(deger) {
+            return Number(deger.toFixed(1));
+        }
+
+        // Gelir dagilimini gosteren dairesel grafik (SVG) cizim fonksiyonu
+        function grafigiCiz(gelir, gider, abonelik) {
+            const grafikAlani = document.getElementById('pastaGrafikAlani');
+            const lejant = document.getElementById('grafikLejant');
+            const bilgiNotu = document.getElementById('grafikBilgiNotu');
+
+            const kalan = gelir - gider - abonelik;
+            const harcanabilir = Math.max(0, kalan);
+            const butceAsildi = gelir > 0 && (gider + abonelik) > gelir;
+            const toplam = (gelir <= 0 || butceAsildi) ? (gider + abonelik) : gelir;
+
+            const dilimler = [
+                {
+                    ad: 'Harcanabilir (İhtiyari) Gelir',
+                    satirlar: ['Harcanabilir', '(İhtiyari) Gelir'],
+                    kisa: 'Harcanabilir',
+                    cokKisa: 'Kalan',
+                    deger: harcanabilir,
+                    renk: '#198754',
+                    yaziRenk: '#ffffff'
+                },
+                {
+                    ad: 'Gider',
+                    satirlar: ['Gider'],
+                    kisa: 'Gider',
+                    cokKisa: 'Gider',
+                    deger: gider,
+                    renk: '#dc3545',
+                    yaziRenk: '#ffffff'
+                },
+                {
+                    ad: 'Abonelikler',
+                    satirlar: ['Abonelikler'],
+                    kisa: 'Abonelikler',
+                    cokKisa: 'Abonelik',
+                    deger: abonelik,
+                    renk: '#ffc107',
+                    yaziRenk: '#212529'
+                }
+            ];
+
+            // Lejant tablosunu guncelle
+            lejant.innerHTML = '';
+            dilimler.forEach(d => {
+                const yuzde = toplam > 0 ? (d.deger / toplam) * 100 : 0;
+                const aci = toplam > 0 ? (d.deger / toplam) * 360 : 0;
+                lejant.innerHTML += `<tr>
+                    <td>
+                        <span class="d-inline-block rounded-1 me-2" style="width: 14px; height: 14px; background-color: ${d.renk}; vertical-align: middle;"></span>
+                        <strong>${d.ad}</strong>
+                    </td>
+                    <td class="text-end">${paraFormatla(d.deger)}</td>
+                    <td class="text-end">%${kisaSayi(yuzde)}</td>
+                    <td class="text-end">${kisaSayi(aci)}°</td>
+                </tr>`;
+            });
+
+            // Ozel durum uyari/bilgi notlari
+            if (toplam <= 0) {
+                bilgiNotu.innerHTML = '<span class="text-muted">Grafiğin oluşması için gelir, gider veya abonelik ekleyiniz.</span>';
+                grafikAlani.innerHTML = `
+                    <svg viewBox="0 0 320 320" style="width: 100%; max-width: 270px; height: auto;">
+                        <circle cx="160" cy="160" r="130" fill="#e9ecef" stroke="#dee2e6" stroke-width="2" />
+                        <text x="160" y="160" text-anchor="middle" dominant-baseline="middle" fill="#6c757d" font-size="15">Henüz veri yok</text>
+                    </svg>`;
+                return;
+            } else if (butceAsildi) {
+                bilgiNotu.innerHTML = `<div class="alert alert-danger py-2 px-3 mb-0">Uyarı: Gider ve abonelik toplamınız gelirinizi <strong>${paraFormatla(Math.abs(kalan))}</strong> aşıyor. Dağılım toplam harcama üzerinden gösterilmektedir.</div>`;
+            } else if (gelir <= 0) {
+                bilgiNotu.innerHTML = '<div class="alert alert-warning py-2 px-3 mb-0">Bilgi: Gelir girilmediği için dağılım toplam gider ve abonelikler üzerinden gösterilmektedir.</div>';
+            } else {
+                bilgiNotu.innerHTML = '<span class="text-muted">Gelir, gider veya abonelikleriniz güncellendiğinde grafik otomatik olarak yenilenir.</span>';
+            }
+
+            // SVG pasta dilimlerini olustur
+            const cx = 160;
+            const cy = 160;
+            const r = 130;
+            let baslangicAci = -90; // Saat 12 yonunden basla
+            let svgIcerik = '';
+
+            dilimler.forEach(d => {
+                if (d.deger <= 0) return;
+
+                const aci = (d.deger / toplam) * 360;
+                const yuzde = (d.deger / toplam) * 100;
+                const ipucu = `${d.ad}: ${paraFormatla(d.deger)} (%${kisaSayi(yuzde)} - ${kisaSayi(aci)}°)`;
+
+                // Eger tek bir dilim tum daireyi (%100) kapliyorsa dogrudan daire ciz
+                if (aci >= 359.99) {
+                    svgIcerik += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${d.renk}" stroke="#ffffff" stroke-width="2">
+                        <title>${ipucu}</title>
+                    </circle>`;
+
+                    const etiketler = d.satirlar.concat([`%${kisaSayi(yuzde)} (360°)`]);
+                    const satirYuksekligi = 16;
+                    const baslangicY = cy - ((etiketler.length - 1) * satirYuksekligi) / 2;
+                    etiketler.forEach((metin, i) => {
+                        svgIcerik += `<text x="${cx}" y="${(baslangicY + i * satirYuksekligi).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${d.yaziRenk}" font-size="12" font-weight="bold">${metin}</text>`;
+                    });
+                    return;
+                }
+
+                const bitisAci = baslangicAci + aci;
+                const rad1 = (baslangicAci * Math.PI) / 180;
+                const rad2 = (bitisAci * Math.PI) / 180;
+                const x1 = cx + r * Math.cos(rad1);
+                const y1 = cy + r * Math.sin(rad1);
+                const x2 = cx + r * Math.cos(rad2);
+                const y2 = cy + r * Math.sin(rad2);
+                const buyukYay = aci > 180 ? 1 : 0;
+
+                const yol = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${buyukYay} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+                svgIcerik += `<path d="${yol}" fill="${d.renk}" stroke="#ffffff" stroke-width="2">
+                    <title>${ipucu}</title>
+                </path>`;
+
+                // Dar olmayan dilimlerin uzerine yazi ve oran ekle
+                if (aci >= 28) {
+                    const ortaRad = ((baslangicAci + aci / 2) * Math.PI) / 180;
+                    const uzaklik = r * (aci > 200 ? 0.52 : (aci >= 100 ? 0.60 : 0.67));
+                    const tx = cx + uzaklik * Math.cos(ortaRad);
+                    const ty = cy + uzaklik * Math.sin(ortaRad);
+
+                    let etiketler;
+                    let yaziBoyutu;
+                    if (aci >= 100) {
+                        etiketler = d.satirlar.concat([`%${kisaSayi(yuzde)} (${kisaSayi(aci)}°)`]);
+                        yaziBoyutu = 11;
+                    } else if (aci >= 50) {
+                        etiketler = [d.kisa, `%${kisaSayi(yuzde)} (${kisaSayi(aci)}°)`];
+                        yaziBoyutu = 10.5;
+                    } else {
+                        etiketler = [d.cokKisa, `%${kisaSayi(yuzde)}`];
+                        yaziBoyutu = 9.5;
+                    }
+
+                    const satirYuksekligi = yaziBoyutu + 3;
+                    const baslangicY = ty - ((etiketler.length - 1) * satirYuksekligi) / 2;
+                    etiketler.forEach((metin, i) => {
+                        svgIcerik += `<text x="${tx.toFixed(1)}" y="${(baslangicY + i * satirYuksekligi).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${d.yaziRenk}" font-size="${yaziBoyutu}" font-weight="bold" style="pointer-events: none;">${metin}</text>`;
+                    });
+                }
+
+                baslangicAci = bitisAci;
+            });
+
+            grafikAlani.innerHTML = `<svg viewBox="0 0 320 320" style="width: 100%; max-width: 270px; height: auto;">${svgIcerik}</svg>`;
+        }
+
         async function verileriYukle() {
             const user = await oturumKontrol();
             if (!user) return;
 
-            // Islemleri cek
-            const resIslem = await fetch('/api/islemler');
+            // Islemleri guncel olarak cek
+            const resIslem = await fetch('/api/islemler', { cache: 'no-store' });
             if (!resIslem.ok) return;
             const islemler = await resIslem.json();
 
@@ -97,33 +289,58 @@
                         <td>${metinTemizle(item.tarih)}</td>
                         <td>${metinTemizle(item.kategori)}</td>
                         <td><span class="badge bg-${item.tur === 'Gelir' ? 'success' : 'danger'}">${metinTemizle(item.tur)}</span></td>
-                        <td>${Number(item.tutar).toFixed(2)} TL</td>
+                        <td>${paraFormatla(item.tutar)}</td>
                     </tr>`;
                 }
             });
 
-            document.getElementById('toplamGelir').innerText = gelir.toFixed(2) + ' TL';
-            document.getElementById('toplamGider').innerText = gider.toFixed(2) + ' TL';
-            document.getElementById('netBakiye').innerText = (gelir - gider).toFixed(2) + ' TL';
+            // Abonelikleri guncel olarak cek ve toplamini hesapla
+            let toplamAbonelik = 0;
+            const resAbone = await fetch('/api/abonelikler', { cache: 'no-store' });
+            if (resAbone.ok) {
+                const abonelikler = await resAbone.json();
+                const liste = document.getElementById('abonelikListesi');
+                liste.innerHTML = '';
 
-            // Abonelikleri cek
-            const resAbone = await fetch('/api/abonelikler');
-            if (!resAbone.ok) return;
-            const abonelikler = await resAbone.json();
-            const liste = document.getElementById('abonelikListesi');
-            liste.innerHTML = '';
-
-            if (abonelikler.length === 0) {
-                liste.innerHTML = '<li class="list-group-item text-muted text-center">Kayıtlı abonelik bulunmuyor.</li>';
-            } else {
-                abonelikler.forEach(ab => {
-                    liste.innerHTML += `<li class="list-group-item d-flex justify-content-between">
-                        <span>${metinTemizle(ab.platform)} (Her ayın ${ab.odeme_gunu}. günü)</span>
-                        <strong>${Number(ab.ucret).toFixed(2)} TL</strong>
-                    </li>`;
-                });
+                if (abonelikler.length === 0) {
+                    liste.innerHTML = '<li class="list-group-item text-muted text-center">Kayıtlı abonelik bulunmuyor.</li>';
+                } else {
+                    abonelikler.forEach(ab => {
+                        const ucret = Number(ab.ucret);
+                        toplamAbonelik += ucret;
+                        liste.innerHTML += `<li class="list-group-item d-flex justify-content-between">
+                            <span>${metinTemizle(ab.platform)} (Her ayın ${ab.odeme_gunu}. günü)</span>
+                            <strong>${paraFormatla(ucret)}</strong>
+                        </li>`;
+                    });
+                }
             }
+
+            // Kalan butce hesabi (Gelirler - Harcamalar - Abonelikler)
+            const kalanButce = gelir - gider - toplamAbonelik;
+
+            document.getElementById('toplamGelir').innerText = paraFormatla(gelir);
+            document.getElementById('toplamGider').innerText = paraFormatla(gider);
+            document.getElementById('toplamAbonelik').innerText = paraFormatla(toplamAbonelik);
+            document.getElementById('kalanButce').innerText = paraFormatla(kalanButce);
+
+            // Kalan butce eksiye duserse kutuyu kirmizi yap
+            const kalanKart = document.getElementById('kalanButceKarti');
+            if (kalanButce < 0) {
+                kalanKart.className = 'card text-white bg-danger p-3 shadow-sm';
+            } else {
+                kalanKart.className = 'card text-white bg-primary p-3 shadow-sm';
+            }
+
+            // Dairesel grafigi ciz / guncelle
+            grafigiCiz(gelir, gider, toplamAbonelik);
         }
+
+        // Tarayici geri tusuyla donuldugunde de guncel verileri yeniden cek
+        window.addEventListener('pageshow', function(e) {
+            if (e.persisted) verileriYukle();
+        });
+
         verileriYukle();
     </script>
 </body>

@@ -264,6 +264,30 @@ app.put('/api/hedefler/:id/ekle', girisKontrol, (req, res) => {
     });
 });
 
+// YENI EKLENEN: Birikim hedefinden para cikarma
+app.put('/api/hedefler/:id/cikar', girisKontrol, (req, res) => {
+    const sayiCikarilan = Number(req.body.cikarilan_tutar);
+
+    if (isNaN(sayiCikarilan) || sayiCikarilan <= 0) {
+        return res.status(400).json({ hata: 'Cikarilacak tutar 0 dan buyuk olmalidir.' });
+    }
+
+    db.get('SELECT biriken_tutar FROM hedefler WHERE id = ? AND kullanici_id = ?', [req.params.id, req.session.userId], (err, row) => {
+        if (err) return res.status(500).json({ hata: 'Hedef kontrol edilemedi.' });
+        if (!row) return res.status(404).json({ hata: 'Hedef bulunamadi.' });
+
+        if (sayiCikarilan > Number(row.biriken_tutar)) {
+            return res.status(400).json({ hata: 'Cikarilacak tutar mevcut birikimden fazla olamaz.' });
+        }
+
+        const yeniTutar = Number((Number(row.biriken_tutar) - sayiCikarilan).toFixed(2));
+        db.run('UPDATE hedefler SET biriken_tutar = ? WHERE id = ? AND kullanici_id = ?', [yeniTutar, req.params.id, req.session.userId], function(err2) {
+            if (err2) return res.status(500).json({ hata: 'Para cikarilamadi.' });
+            res.json({ mesaj: 'Birikimden tutar cikarildi.' });
+        });
+    });
+});
+
 app.delete('/api/hedefler/:id', girisKontrol, (req, res) => {
     db.run('DELETE FROM hedefler WHERE id = ? AND kullanici_id = ?', [req.params.id, req.session.userId], function(err) {
         if (err) return res.status(500).json({ hata: 'Hedef silinemedi.' });

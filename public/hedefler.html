@@ -48,7 +48,7 @@
             const user = await oturumKontrol();
             if (!user) return;
 
-            const res = await fetch('/api/hedefler');
+            const res = await fetch('/api/hedefler', { cache: 'no-store' });
             if (!res.ok) return;
             const hedefler = await res.json();
 
@@ -61,8 +61,10 @@
             }
 
             hedefler.forEach(h => {
-                const yuzde = Math.min(100, Math.round((Number(h.biriken_tutar) / Number(h.hedef_tutar)) * 100));
-                const tamamlandi = Number(h.biriken_tutar) >= Number(h.hedef_tutar);
+                const biriken = Number(h.biriken_tutar);
+                const hedef = Number(h.hedef_tutar);
+                const yuzde = Math.max(0, Math.min(100, Math.round((biriken / hedef) * 100)));
+                const tamamlandi = biriken >= hedef;
 
                 alan.innerHTML += `
                 <div class="card p-3 mb-3 shadow-sm">
@@ -70,13 +72,19 @@
                         <h5>${metinTemizle(h.hedef_adi)} ${tamamlandi ? '<span class="badge bg-success ms-2">Tamamlandı!</span>' : ''}</h5>
                         <button class="btn btn-sm btn-outline-danger" onclick="hedefSil(${h.id})">Sil</button>
                     </div>
-                    <p class="mb-2">Biriken: <strong>${Number(h.biriken_tutar).toFixed(2)} TL</strong> / Hedef: <strong>${Number(h.hedef_tutar).toFixed(2)} TL</strong> (%${yuzde})</p>
+                    <p class="mb-2">Biriken: <strong>${paraFormatla(biriken)}</strong> / Hedef: <strong>${paraFormatla(hedef)}</strong> (%${yuzde})</p>
                     <div class="progress mb-3" style="height: 22px;">
-                        <div class="progress-bar bg-success" style="width: ${yuzde}%">%${yuzde}</div>
+                        <div class="progress-bar bg-success" style="width: ${yuzde}%">${yuzde > 0 ? '%' + yuzde : ''}</div>
                     </div>
-                    <div class="input-group" style="max-width: 320px;">
-                        <input type="number" step="0.01" min="0.01" id="ekle_${h.id}" class="form-control form-control-sm" placeholder="Eklenecek TL">
-                        <button class="btn btn-primary btn-sm" onclick="paraEkle(${h.id})">Para Ekle</button>
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="input-group" style="max-width: 260px;">
+                            <input type="number" step="0.01" min="0.01" id="ekle_${h.id}" class="form-control form-control-sm" placeholder="Eklenecek TL">
+                            <button class="btn btn-primary btn-sm" onclick="paraEkle(${h.id})">Para Ekle</button>
+                        </div>
+                        <div class="input-group" style="max-width: 260px;">
+                            <input type="number" step="0.01" min="0.01" id="cikar_${h.id}" class="form-control form-control-sm" placeholder="Çıkarılacak TL">
+                            <button class="btn btn-danger btn-sm" onclick="paraCikar(${h.id})">Para Çıkar</button>
+                        </div>
                     </div>
                 </div>`;
             });
@@ -120,6 +128,27 @@
             const data = await res.json();
             if (res.ok) {
                 mesajGoster('mesajKutusu', 'Birikim tutarı güncellendi!', 'success');
+                hedefleriGetir();
+            } else {
+                mesajGoster('mesajKutusu', data.hata || 'Hata oluştu.', 'danger');
+            }
+        }
+
+        async function paraCikar(id) {
+            const input = document.getElementById('cikar_' + id);
+            const tutar = Number(input.value);
+            if (!tutar || tutar <= 0) {
+                mesajGoster('mesajKutusu', 'Lütfen 0 dan büyük geçerli bir tutar giriniz.', 'warning');
+                return;
+            }
+            const res = await fetch('/api/hedefler/' + id + '/cikar', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cikarilan_tutar: tutar })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                mesajGoster('mesajKutusu', 'Birikimden tutar çıkarıldı!', 'info');
                 hedefleriGetir();
             } else {
                 mesajGoster('mesajKutusu', data.hata || 'Hata oluştu.', 'danger');

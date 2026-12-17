@@ -83,12 +83,12 @@
                 tablo.innerHTML += `<tr>
                     <td>${metinTemizle(item.platform)}</td>
                     <td>Her ayın ${item.odeme_gunu}. günü</td>
-                    <td>${Number(item.ucret).toFixed(2)} TL</td>
+                    <td>${paraFormatla(item.ucret)}</td>
                     <td><button class="btn btn-danger btn-sm" onclick="abonelikSil(${item.id})">İptal / Sil</button></td>
                 </tr>`;
             });
 
-            document.getElementById('toplamAbonelik').innerText = toplam.toFixed(2);
+            document.getElementById('toplamAbonelik').innerText = paraFormatla(toplam).replace(' TL', '');
         }
 
         document.getElementById('abonelikForm').addEventListener('submit', async function(e) {

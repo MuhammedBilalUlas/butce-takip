@@ -65,3 +65,12 @@ function metinTemizle(str) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 }
+// Tutarlari Turkce binlik ve ondalik ayraciyla gosterir (orn: 60.000,00 TL)
+function paraFormatla(tutar) {
+    const sayi = Number(tutar);
+    if (isNaN(sayi)) return '0,00 TL';
+    return sayi.toLocaleString('tr-TR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }) + ' TL';
+}

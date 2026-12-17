@@ -109,7 +109,7 @@
                     <td><span class="badge bg-${item.tur === 'Gelir' ? 'success' : 'danger'}">${metinTemizle(item.tur)}</span></td>
                     <td>${metinTemizle(item.kategori)}</td>
                     <td>${metinTemizle(item.aciklama) || '-'}</td>
-                    <td>${Number(item.tutar).toFixed(2)} TL</td>
+                    <td>${paraFormatla(item.tutar)}</td>
                     <td>
                         <button class="btn btn-warning btn-sm" onclick="duzenleAc(${item.id})">Düzenle</button>
                         <button class="btn btn-danger btn-sm" onclick="islemSil(${item.id})">Sil</button>
