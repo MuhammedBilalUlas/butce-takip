@@ -1,30 +1,248 @@
+/* ===== BütçeTakip — Dingin Petrol & Adaçayı Renk Paleti ===== */
+:root {
+    --bs-primary: #2B6777;
+    --bs-primary-rgb: 43, 103, 119;
+    --bs-success: #2A7A62;
+    --bs-success-rgb: 42, 122, 98;
+    --bs-danger: #B5483C;
+    --bs-danger-rgb: 181, 72, 60;
+    --bs-warning: #E8B954;
+    --bs-warning-rgb: 232, 185, 84;
+    --bs-dark: #24515F;
+    --bs-dark-rgb: 36, 81, 95;
+
+    --sayfa-zemin: #F4F7F6;
+    --kart-zemin: #FFFFFF;
+    --kenarlik: #E0E7E5;
+    --metin-ana: #25363D;
+    --metin-ikincil: #5A6E75;
+    --golge-yumusak: 0 4px 16px rgba(37, 54, 61, 0.06);
+}
+
+/* Genel sayfa ve modern tipografi */
 body {
-    background-color: #f4f6f9;
-    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--sayfa-zemin);
+    color: var(--metin-ana);
+    font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--metin-ana);
+    letter-spacing: -0.015em;
+}
+
+.text-muted {
+    color: var(--metin-ikincil) !important;
+}
+
+/* Üst menü (Navbar) */
+.navbar.bg-primary {
+    box-shadow: 0 2px 10px rgba(36, 81, 95, 0.14);
 }
 
 .navbar-brand {
-    font-weight: bold;
+    font-weight: 700;
+    letter-spacing: 0.01em;
 }
 
+.navbar-dark .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.86);
+    border-radius: 6px;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link.active {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Genel kartlar */
 .card {
+    background-color: var(--kart-zemin);
+    border: 1px solid var(--kenarlik);
+    border-radius: 12px;
     margin-bottom: 20px;
+    box-shadow: var(--golge-yumusak) !important;
+}
+
+/* Özet Paneli'ndeki 4 kart: göz yormayan pastel zemin + sol vurgu şeridi */
+.card.bg-success,
+.card.bg-danger,
+.card.bg-warning,
+.card.bg-primary {
+    border: 1px solid transparent;
+    border-left-width: 5px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card.bg-success:hover,
+.card.bg-danger:hover,
+.card.bg-warning:hover,
+.card.bg-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37, 54, 61, 0.09) !important;
+}
+
+.card.bg-success {
+    background-color: #E9F5F0 !important;
+    border-color: #CBE4D9;
+    border-left-color: #2A7A62;
+    color: #1E5E48 !important;
+}
+
+.card.bg-danger {
+    background-color: #FDF0EE !important;
+    border-color: #F0CFCB;
+    border-left-color: #B5483C;
+    color: #8F342A !important;
+}
+
+.card.bg-warning {
+    background-color: #FDF6E7 !important;
+    border-color: #EFE0BE;
+    border-left-color: #D9A33A;
+    color: #7A5812 !important;
+}
+
+.card.bg-primary {
+    background-color: #EAF2F4 !important;
+    border-color: #CBE0E5;
+    border-left-color: #2B6777;
+    color: #1D4D5A !important;
+}
+
+.card.bg-success h3, .card.bg-success h5 { color: #1E5E48 !important; }
+.card.bg-danger h3,  .card.bg-danger h5  { color: #8F342A !important; }
+.card.bg-warning h3, .card.bg-warning h5 { color: #7A5812 !important; }
+.card.bg-primary h3, .card.bg-primary h5 { color: #1D4D5A !important; }
+
+.card h3,
+.table td {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Butonlar (yumuşatılmış palet) */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-primary {
+    --bs-btn-bg: #2B6777;
+    --bs-btn-border-color: #2B6777;
+    --bs-btn-hover-bg: #215260;
+    --bs-btn-hover-border-color: #215260;
+    --bs-btn-active-bg: #1B4450;
+    --bs-btn-active-border-color: #1B4450;
+}
+
+.btn-success {
+    --bs-btn-bg: #2A7A62;
+    --bs-btn-border-color: #2A7A62;
+    --bs-btn-hover-bg: #21614E;
+    --bs-btn-hover-border-color: #21614E;
+    --bs-btn-active-bg: #1B5040;
+    --bs-btn-active-border-color: #1B5040;
+}
+
+.btn-danger {
+    --bs-btn-bg: #B5483C;
+    --bs-btn-border-color: #B5483C;
+    --bs-btn-hover-bg: #963A30;
+    --bs-btn-hover-border-color: #963A30;
+    --bs-btn-active-bg: #7E3028;
+    --bs-btn-active-border-color: #7E3028;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #2B6777;
+    --bs-btn-border-color: #2B6777;
+    --bs-btn-hover-bg: #2B6777;
+    --bs-btn-hover-border-color: #2B6777;
+    --bs-btn-active-bg: #215260;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #B5483C;
+    --bs-btn-border-color: #B5483C;
+    --bs-btn-hover-bg: #B5483C;
+    --bs-btn-hover-border-color: #B5483C;
+    --bs-btn-active-bg: #963A30;
+}
+
+/* Tablo, form ve ilerleme çubuğu ince ayarları */
+.table {
+    color: var(--metin-ana);
+    --bs-table-border-color: #E7ECEB;
+}
+
+.table thead th {
+    color: var(--metin-ikincil);
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.form-control,
+.form-select {
+    border-color: #D2DCDA;
     border-radius: 8px;
 }
 
+.form-control:focus,
+.form-select:focus {
+    border-color: #2B6777;
+    box-shadow: 0 0 0 0.2rem rgba(43, 103, 119, 0.16);
+}
+
+.progress {
+    background-color: #E6ECEB;
+    border-radius: 999px;
+}
+
+/* Karşılama sayfası (index.html) üst alanı */
 .hero-bolumu {
-    background-color: #2c3e50;
-    color: white;
-    padding: 60px 20px;
-    border-radius: 8px;
+    background: linear-gradient(135deg, #2B6777 0%, #3F848C 100%);
+    color: #FFFFFF;
+    padding: 60px 24px;
+    border-radius: 16px;
     margin-top: 20px;
+    box-shadow: 0 8px 24px rgba(43, 103, 119, 0.18);
 }
 
-footer {
-    margin-top: 50px;
-    padding: 20px 0;
-    background-color: #e9ecef;
-    text-align: center;
-    font-size: 14px;
-    color: #555;
+.hero-bolumu h1,
+.hero-bolumu p {
+    color: #FFFFFF;
+}
+
+/* İçerik ve Footer'ı her sayfada en altta tutma */
+body > .container,
+body > .container-fluid,
+body > main,
+body > header,
+body > section {
+    width: 100%;
+    margin-bottom: 3rem;
+}
+
+footer.site-footer {
+    width: 100%;
+    margin-top: auto;
+    background-color: #24515F !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+footer.site-footer h6 {
+    color: #FFFFFF;
+}
+
+footer.site-footer a:hover {
+    opacity: 0.78;
 }
