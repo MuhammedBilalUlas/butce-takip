@@ -74,3 +74,51 @@ function paraFormatla(tutar) {
         maximumFractionDigits: 2
     }) + ' TL';
 }
+// Tum sayfalarda otomatik olusan ortak footer bileseni
+function footerOlustur() {
+    // Ayni sayfada ikinci kez eklenmesini engelle
+    if (document.querySelector('footer.site-footer')) return;
+
+    const sayfa = window.location.pathname.split('/').pop() || 'index.html';
+    const disSayfaMi = ['index.html', 'login.html', 'register.html'].includes(sayfa);
+
+    const linklerHTML = disSayfaMi
+        ? `<a href="index.html" class="text-light text-decoration-none">Ana Sayfa</a>
+           <a href="login.html" class="text-light text-decoration-none">Giriş Yap</a>
+           <a href="register.html" class="text-light text-decoration-none">Kayıt Ol</a>`
+        : `<a href="dashboard.html" class="text-light text-decoration-none">Özet Paneli</a>
+           <a href="islemler.html" class="text-light text-decoration-none">İşlemler</a>
+           <a href="abonelikler.html" class="text-light text-decoration-none">Abonelikler</a>
+           <a href="hedefler.html" class="text-light text-decoration-none">Hedefler</a>`;
+
+    const yil = new Date().getFullYear();
+
+    const footerHTML = `
+    <footer class="site-footer bg-dark text-light py-4">
+        <div class="container">
+            <div class="row align-items-center gy-3">
+                <div class="col-md-4 text-center text-md-start">
+                    <h6 class="fw-bold mb-1">BütçeTakip</h6>
+                    <small class="text-light opacity-75">Kişisel Finans, Bütçe ve Abonelik Takip Uygulaması</small>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="d-flex flex-wrap justify-content-center gap-3 small">
+                        ${linklerHTML}
+                    </div>
+                </div>
+                <div class="col-md-4 text-center text-md-end">
+                    <small class="d-block">&copy; ${yil} BütçeTakip — Tüm hakları saklıdır.</small>
+                    <small class="text-light opacity-75">Muhammed Bilal Ulaş | İstanbul Topkapı Üniversitesi</small>
+                </div>
+            </div>
+        </div>
+    </footer>`;
+
+    document.body.insertAdjacentHTML('beforeend', footerHTML);
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', footerOlustur);
+} else {
+    footerOlustur();
+}
