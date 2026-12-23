@@ -1,4 +1,4 @@
-/* ===== BütçeTakip — Dingin Petrol & Adaçayı Renk Paleti ===== */
+/* ===== BütçeTakip — Dingin Petrol & Adaçayı Renk Paleti (İyileştirilmiş) ===== */
 :root {
     --bs-primary: #2B6777;
     --bs-primary-rgb: 43, 103, 119;
@@ -6,8 +6,8 @@
     --bs-success-rgb: 42, 122, 98;
     --bs-danger: #B5483C;
     --bs-danger-rgb: 181, 72, 60;
-    --bs-warning: #E8B954;
-    --bs-warning-rgb: 232, 185, 84;
+    --bs-warning: #D99526;
+    --bs-warning-rgb: 217, 149, 38;
     --bs-dark: #24515F;
     --bs-dark-rgb: 36, 81, 95;
 
@@ -19,7 +19,7 @@
     --golge-yumusak: 0 4px 16px rgba(37, 54, 61, 0.06);
 }
 
-/* Genel sayfa ve modern tipografi */
+/* Genel sayfa ve tipografi */
 body {
     background-color: var(--sayfa-zemin);
     color: var(--metin-ana);
@@ -72,14 +72,29 @@ h1, h2, h3, h4, h5, h6 {
     box-shadow: var(--golge-yumusak) !important;
 }
 
-/* Özet Paneli'ndeki 4 kart: göz yormayan pastel zemin + sol vurgu şeridi */
+/* Özet Paneli'ndeki 4 kart: düz sol vurgu şeridi (parantez etkisi giderildi) */
 .card.bg-success,
 .card.bg-danger,
 .card.bg-warning,
 .card.bg-primary {
+    position: relative;
+    overflow: hidden;
     border: 1px solid transparent;
-    border-left-width: 5px;
+    padding-left: 1.35rem !important;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card.bg-success::before,
+.card.bg-danger::before,
+.card.bg-warning::before,
+.card.bg-primary::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    pointer-events: none;
 }
 
 .card.bg-success:hover,
@@ -93,34 +108,35 @@ h1, h2, h3, h4, h5, h6 {
 .card.bg-success {
     background-color: #E9F5F0 !important;
     border-color: #CBE4D9;
-    border-left-color: #2A7A62;
     color: #1E5E48 !important;
 }
+.card.bg-success::before { background-color: #2A7A62; }
 
 .card.bg-danger {
     background-color: #FDF0EE !important;
     border-color: #F0CFCB;
-    border-left-color: #B5483C;
     color: #8F342A !important;
 }
+.card.bg-danger::before { background-color: #B5483C; }
 
+/* Abonelikler kartı: daha temiz ve sıcak kehribar tonu */
 .card.bg-warning {
-    background-color: #FDF6E7 !important;
-    border-color: #EFE0BE;
-    border-left-color: #D9A33A;
-    color: #7A5812 !important;
+    background-color: #FFF8EB !important;
+    border-color: #F0DCBA;
+    color: #8F5108 !important;
 }
+.card.bg-warning::before { background-color: #D99526; }
 
 .card.bg-primary {
     background-color: #EAF2F4 !important;
     border-color: #CBE0E5;
-    border-left-color: #2B6777;
     color: #1D4D5A !important;
 }
+.card.bg-primary::before { background-color: #2B6777; }
 
 .card.bg-success h3, .card.bg-success h5 { color: #1E5E48 !important; }
 .card.bg-danger h3,  .card.bg-danger h5  { color: #8F342A !important; }
-.card.bg-warning h3, .card.bg-warning h5 { color: #7A5812 !important; }
+.card.bg-warning h3, .card.bg-warning h5 { color: #8F5108 !important; }
 .card.bg-primary h3, .card.bg-primary h5 { color: #1D4D5A !important; }
 
 .card h3,
@@ -128,7 +144,7 @@ h1, h2, h3, h4, h5, h6 {
     font-variant-numeric: tabular-nums;
 }
 
-/* Butonlar (yumuşatılmış palet) */
+/* Butonlar */
 .btn {
     border-radius: 8px;
     font-weight: 500;
@@ -178,7 +194,7 @@ h1, h2, h3, h4, h5, h6 {
     --bs-btn-active-bg: #963A30;
 }
 
-/* Tablo, form ve ilerleme çubuğu ince ayarları */
+/* Tablo, form ve ilerleme çubuğu */
 .table {
     color: var(--metin-ana);
     --bs-table-border-color: #E7ECEB;
@@ -207,20 +223,88 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 999px;
 }
 
-/* Karşılama sayfası (index.html) üst alanı */
+/* Karşılama sayfası (index.html): ferah açık kart + öne çıkan butonlar */
 .hero-bolumu {
-    background: linear-gradient(135deg, #2B6777 0%, #3F848C 100%);
-    color: #FFFFFF;
-    padding: 60px 24px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #FFFFFF 0%, #EBF3F4 100%);
+    border: 1px solid #D3E1E3;
+    color: var(--metin-ana);
+    padding: 58px 24px;
     border-radius: 16px;
-    margin-top: 20px;
-    box-shadow: 0 8px 24px rgba(43, 103, 119, 0.18);
+    margin-top: 24px;
+    box-shadow: 0 8px 24px rgba(37, 54, 61, 0.06);
 }
 
-.hero-bolumu h1,
-.hero-bolumu p {
-    color: #FFFFFF;
+.hero-bolumu::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #2B6777 0%, #2A7A62 100%);
+    pointer-events: none;
 }
+
+.hero-bolumu h1 {
+    color: #1D4D5A;
+    font-weight: 700;
+}
+
+.hero-bolumu p {
+    color: #4B6168;
+}
+
+.hero-bolumu .btn-success {
+    font-weight: 600;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    box-shadow: 0 4px 12px rgba(42, 122, 98, 0.24);
+}
+
+.hero-bolumu .btn-secondary,
+.hero-bolumu .btn-outline-light,
+.hero-bolumu .btn-outline-secondary {
+    --bs-btn-color: #2B6777;
+    --bs-btn-bg: #FFFFFF;
+    --bs-btn-border-color: #2B6777;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #2B6777;
+    --bs-btn-hover-border-color: #2B6777;
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: #215260;
+    --bs-btn-active-border-color: #215260;
+    padding-left: 1.35rem;
+    padding-right: 1.35rem;
+}
+
+/* Ana sayfadaki 3 özellik kartı: yalnızca index.html'de üst vurgu şeridi */
+.hero-bolumu + .row .card {
+    position: relative;
+    overflow: hidden;
+    padding-top: 1.35rem !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hero-bolumu + .row .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    pointer-events: none;
+}
+
+.hero-bolumu + .row .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(37, 54, 61, 0.09) !important;
+}
+
+.hero-bolumu + .row > .col-md-4:nth-child(1) .card::before { background-color: #2A7A62; }
+.hero-bolumu + .row > .col-md-4:nth-child(2) .card::before { background-color: #D99526; }
+.hero-bolumu + .row > .col-md-4:nth-child(3) .card::before { background-color: #2B6777; }
 
 /* İçerik ve Footer'ı her sayfada en altta tutma */
 body > .container,
